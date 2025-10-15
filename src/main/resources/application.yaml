@@ -1,0 +1,57 @@
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: свой id на https://console.cloud.google.com/ нужно создать
+            client-secret: cвой секрет
+            scope:
+              - openid
+              - profile
+              - email
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: user
+    password: password
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  liquibase:
+    enabled: false
+
+  data:
+    redis:
+      port: 6379
+      host: redis
+      channels:
+        mentorship-channel:
+          name: mentorship_channel
+    kafka:
+      bootstrap-servers: kafka-0.kafka-headless:9092,kafka-1.kafka-headless:9092
+      producer:
+        acks: all
+        retries: 3
+      topic:
+        posts:
+          name: posts
+          partitions: 4
+          replicas: 2
+          configs:
+            min.insync.replicas: 2
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: info

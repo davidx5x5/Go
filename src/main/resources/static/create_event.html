@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Создать событие</title>
+</head>
+<body>
+<h1>Создать новое событие</h1>
+
+<form id="eventForm">
+    <label>Название события: <input type="text" name="title" required /></label><br>
+    <label>Описание: <input type="text" name="description" required /></label><br>
+    <label>Место: <input type="text" name="location" required /></label><br>
+    <label>Дата и время начала: <input type="datetime-local" name="startsAt" required /></label><br>
+    <button type="submit">Создать событие</button>
+</form>
+
+<script>
+    const form = document.getElementById('eventForm');
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const token = prompt("Введите OAuth токен"); // вставляем токен вручную
+
+        const data = {
+            title: form.title.value,
+            description: form.description.value,
+            location: form.location.value,
+            startsAt: form.startsAt.value ? new Date(form.startsAt.value).toISOString() : null
+        };
+
+        try {
+            const response = await fetch('http://localhost:8080/api/events', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(data)
+            });
+
+            if (!response.ok) {
+                const text = await response.text();
+                alert('Ошибка: ' + response.status + '\n' + text);
+                return;
+            }
+
+            const result = await response.json();
+            alert('Событие создано: ' + JSON.stringify(result, null, 2));
+        } catch (err) {
+            console.error(err);
+            alert('Ошибка при запросе');
+        }
+    });
+</script>
+</body>
+</html>
